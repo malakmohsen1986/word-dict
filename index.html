@@ -520,7 +520,7 @@
       var c = courseById(ck);
       if(c && c.sub) html += '<p class="csub">' + escapeHTML(c.sub) + "</p>";
       g.lessons.forEach(function(l){
-        html += '<details class="lesson" open><summary><span>' + escapeHTML(l.name) + '</span><span class="cnt">' + l.items.length + ' كلمة</span><span class="arrow">&#9662;</span></summary><div class="words">';
+        html += '<details class="lesson"' + (q ? " open" : "") + '><summary><span>' + escapeHTML(l.name) + '</span><span class="cnt">' + l.items.length + ' كلمة</span><span class="arrow">&#9662;</span></summary><div class="words">';
         l.items.forEach(function(e){ html += cardHTML(e); });
         html += "</div></details>";
       });
