@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E6E68">
+<title>قاموس الكلمات</title>
+<style>
+  :root{
+    --teal:#0E6E68; --teal-dark:#0a524d; --amber:#E0A83C;
+    --bg:#F6F4EF; --card:#FFFFFF; --ink:#1E2A33; --muted:#6B7280; --line:#E7E2D8;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI","Noto Kufi Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;
+    font-size:16px; line-height:1.5; padding-bottom:96px;
+  }
+  header.top{
+    position:sticky; top:0; z-index:20;
+    background:linear-gradient(180deg,var(--teal) 0%,var(--teal-dark) 100%);
+    color:#fff; padding:14px 14px 12px; border-radius:0 0 18px 18px;
+    box-shadow:0 4px 14px rgba(14,110,104,.18);
+  }
+  .hrow{display:flex; align-items:flex-start; justify-content:space-between; gap:10px;}
+  h1{font-size:19px; margin:0; font-weight:700; letter-spacing:0;}
+  .sub{margin:3px 0 0; font-size:12.5px; opacity:.85;}
+  .speed{
+    flex:0 0 auto; background:rgba(255,255,255,.16); color:#fff; border:1px solid rgba(255,255,255,.35);
+    border-radius:999px; padding:7px 12px; font-size:12.5px; font-family:inherit; cursor:pointer;
+  }
+  .speed:active{transform:scale(.97)}
+  .searchwrap{position:relative; margin-top:11px;}
+  #q{
+    width:100%; border:0; border-radius:12px; padding:12px 40px 12px 14px;
+    font-size:15px; font-family:inherit; background:#fff; color:var(--ink);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);
+  }
+  #q:focus{outline:2px solid var(--amber); outline-offset:1px;}
+  .clearq{
+    position:absolute; inset-inline-end:10px; top:50%; transform:translateY(-50%);
+    width:24px;height:24px;border-radius:50%;background:#eceff1;color:#546e7a;
+    display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;
+  }
+  nav.chips{
+    display:flex; gap:8px; overflow-x:auto; padding:12px 14px 4px;
+    scrollbar-width:none; -ms-overflow-style:none;
+  }
+  nav.chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto; border:1px solid var(--line); background:#fff; color:var(--ink);
+    border-radius:999px; padding:9px 14px; font-size:13.5px; font-family:inherit; cursor:pointer; white-space:nowrap;
+  }
+  .chip.on{background:var(--teal); border-color:var(--teal); color:#fff; font-weight:600;}
+  main{padding:6px 12px 0;}
+  .course{margin:14px 0 4px;}
+  .course > h2{
+    font-size:15px; margin:0 0 2px; color:var(--teal-dark);
+    display:flex; align-items:center; gap:8px;
+  }
+  .course > h2 .badge{font-size:11px; font-weight:500; color:var(--muted);}
+  .course > .csub{font-size:12px; color:var(--muted); margin:0 0 8px;}
+  details.lesson{
+    background:transparent; border:0; margin:0 0 10px;
+  }
+  details.lesson > summary{
+    list-style:none; cursor:pointer; padding:10px 12px; border-radius:12px;
+    background:#fff; border:1px solid var(--line); display:flex; align-items:center; gap:8px;
+    font-size:14px; font-weight:600; color:#233240;
+  }
+  details.lesson > summary::-webkit-details-marker{display:none}
+  details.lesson > summary .arrow{margin-inline-start:auto; color:var(--muted); font-size:12px; transition:transform .15s;}
+  details.lesson[open] > summary .arrow{transform:rotate(180deg)}
+  .cnt{font-size:11.5px; font-weight:500; color:var(--muted); background:#f1efe8; border-radius:999px; padding:2px 8px;}
+  .words{padding:8px 0 0;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:11px 12px; margin:0 0 9px; box-shadow:0 1px 2px rgba(0,0,0,.03);
+  }
+  .card.playing{border-color:var(--amber); box-shadow:0 0 0 2px rgba(224,168,60,.25);}
+  .wrow{display:flex; align-items:center; gap:10px;}
+  .en{
+    flex:1 1 auto; direction:ltr; text-align:left; unicode-bidi:isolate;
+    font-size:18px; font-weight:700; color:var(--teal-dark); line-height:1.3;
+    font-family:"Segoe UI",Roboto,Arial,sans-serif; word-break:break-word;
+  }
+  .say{
+    flex:0 0 auto; width:46px; height:46px; border-radius:50%; border:0;
+    background:var(--teal); color:#fff; font-size:20px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 6px rgba(14,110,104,.25);
+  }
+  .say:active{transform:scale(.94)}
+  .def{
+    direction:ltr; text-align:left; unicode-bidi:isolate;
+    margin-top:7px; font-size:14.5px; color:#3A4650; line-height:1.55;
+    font-family:"Segoe UI",Roboto,Arial,sans-serif;
+  }
+  .tools{display:flex; gap:8px; margin-top:9px; flex-wrap:wrap;}
+  .tbtn{
+    border:1px solid var(--line); background:#fbfaf7; color:#41505c;
+    border-radius:999px; padding:7px 12px; font-size:12.5px; font-family:inherit; cursor:pointer;
+  }
+  .tbtn.on{background:#e8f4f2; border-color:#b9dcd8; color:var(--teal-dark); font-weight:600;}
+  .tbtn.del{color:#a33a3a;}
+  .note{
+    background:#fff8e8; border:1px dashed #e6cf9b; color:#7a5a17;
+    border-radius:12px; padding:10px 12px; font-size:13px; margin:0 0 9px;
+  }
+  .empty{text-align:center; color:var(--muted); font-size:14px; padding:34px 12px;}
+  footer{
+    position:fixed; bottom:0; left:0; right:0; z-index:15;
+    background:rgba(246,244,239,.94); backdrop-filter:blur(6px);
+    border-top:1px solid var(--line); padding:8px 14px calc(8px + env(safe-area-inset-bottom));
+    font-size:11.5px; color:var(--muted); text-align:center;
+  }
+  .fab{
+    position:fixed; inset-inline-end:16px; bottom:52px; z-index:16;
+    width:56px; height:56px; border-radius:50%; border:0; background:var(--amber); color:#3b2a06;
+    font-size:30px; line-height:1; cursor:pointer; box-shadow:0 6px 16px rgba(224,168,60,.4);
+  }
+  .fab:active{transform:scale(.95)}
+  .modal{
+    position:fixed; inset:0; z-index:40; background:rgba(20,30,35,.45);
+    display:flex; align-items:flex-end; justify-content:center; padding:0;
+  }
+  .modal[hidden]{display:none}
+  .sheet{
+    width:100%; max-width:560px; background:#fff; border-radius:18px 18px 0 0;
+    padding:16px 16px calc(16px + env(safe-area-inset-bottom)); max-height:92vh; overflow:auto;
+  }
+  .sheet h3{margin:0 0 12px; font-size:16px; color:var(--teal-dark);}
+  label.fld{display:block; margin:0 0 10px; font-size:13px; color:#41505c;}
+  label.fld input, label.fld select{
+    width:100%; margin-top:5px; padding:11px 12px; font-size:15px; font-family:inherit;
+    border:1px solid var(--line); border-radius:10px; background:#fbfaf7; color:var(--ink);
+  }
+  label.fld input.ltr{direction:ltr; text-align:left;}
+  .sheet .actions{display:flex; gap:10px; margin-top:6px;}
+  .sheet .actions button{
+    flex:1; padding:13px; border-radius:12px; border:0; font-size:15px; font-family:inherit; cursor:pointer;
+  }
+  .save{background:var(--teal); color:#fff; font-weight:600;}
+  .cancel{background:#eef0f2; color:#42525e;}
+  .err{color:#a33a3a; font-size:12.5px; margin:0 0 8px;}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="hrow">
+    <div>
+      <h1>قاموس الكلمات</h1>
+      <p class="sub">كلمات كورساتك بمعناها الإنجليزي البسيط</p>
+    </div>
+    <button id="speedBtn" class="speed" type="button">النطق: عادي</button>
+  </div>
+  <div class="searchwrap">
+    <input id="q" type="search" placeholder="دوّري على كلمة أو معنى" autocomplete="off" autocorrect="off" spellcheck="false">
+    <span id="clearQ" class="clearq" hidden>&times;</span>
+  </div>
+</header>
+
+<nav id="chips" class="chips"></nav>
+<main id="list"></main>
+<button id="addBtn" class="fab" type="button" title="إضافة كلمة">+</button>
+<footer>الكلمات محفوظة على جهازك &middot; <span id="stat"></span></footer>
+
+<div id="modal" class="modal" hidden>
+  <div class="sheet">
+    <h3>كلمة جديدة</h3>
+    <p id="formErr" class="err" hidden>اكتبي الكلمة والمعنى.</p>
+    <label class="fld">الكلمة بالإنجليزي
+      <input id="fWord" class="ltr" type="text" dir="ltr" placeholder="e.g. Landing page">
+    </label>
+    <label class="fld">المعنى بالإنجليزي (بسيط)
+      <input id="fDef" class="ltr" type="text" dir="ltr" placeholder="A page made for one campaign.">
+    </label>
+    <label class="fld">الكورس
+      <select id="fCourse"></select>
+    </label>
+    <label class="fld">الدرس (اختياري)
+      <input id="fLesson" type="text" list="lessonList" placeholder="اسم الدرس">
+      <datalist id="lessonList"></datalist>
+    </label>
+    <div class="actions">
+      <button id="cancelBtn" class="cancel" type="button">إلغاء</button>
+      <button id="saveBtn" class="save" type="button">حفظ الكلمة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var DATA = [
+    {
+      id:"dm",
+      name:"التسويق الرقمي",
+      sub:"HubSpot Academy — Digital Marketing",
+      lessons:[
+        {id:"dm1", name:"الدرس ١: نظرة عامة", words:[
+          ["Digital marketing","Digital marketing means reaching people through websites, social media, email, or online ads."],
+          ["Lead","A lead is a person who shows interest in what you offer."],
+          ["Customer engagement","Customer engagement is how people interact with a business, for example by leaving a comment."],
+          ["Brand awareness","Brand awareness is how well people know or remember a brand."],
+          ["Competitive advantage","A competitive advantage is something that helps a business do better than other businesses."],
+          ["Marketing strategy","A marketing strategy is an overall plan for reaching the people you want as customers."],
+          ["Marketing tactic","A marketing tactic is one action you take to follow your marketing plan."],
+          ["Resources tab","The Resources tab is the part of each lesson that holds the transcript, the slides, and extra material."],
+          ["Study group","A study group is a small group of learners who study together."]
+        ]},
+        {id:"dm2", name:"الدرس ٢: القنوات ورحلة المشتري", words:[
+          ["Digital marketing channel","A channel is a way to reach people online, like email or social media."],
+          ["Buyer's journey","The buyer's journey is the set of steps someone takes before choosing what to buy."],
+          ["Awareness stage","At this stage, a person notices a problem or a need."],
+          ["Consideration stage","At this stage, a person looks at different ways to solve the problem."],
+          ["Decision stage","At this stage, a person chooses which product or service to use."],
+          ["Case study","A case study tells how a real customer solved a problem and what happened."],
+          ["Testimonial","A testimonial is a customer's comment about their experience with a product or service."],
+          ["Inbound marketing","Inbound marketing attracts people with useful content instead of interrupting them with ads."],
+          ["Omnichannel marketing","Omnichannel marketing gives one experience on every channel, using one source of customer data."],
+          ["Buyer persona","A buyer persona is a short description of your ideal customer, based on research."],
+          ["Customer journey mapping","Customer journey mapping means drawing every step a customer takes, from first hearing about you to staying loyal."],
+          ["Content mapping","Content mapping means matching each piece of content to one persona and one stage of the journey."],
+          ["B2B / B2C","B2B means selling to a company, and B2C means selling to a person."],
+          ["Paid, owned, and earned media","Paid media is space you buy, owned media is yours like your website, and earned media is what others say about you."],
+          ["Impatient economy","The impatient economy is a name for a world where people want fast answers and quick solutions."],
+          ["Commodification","Commodification means products and content start to look the same because everyone can use the same tools."],
+          ["Social proof","Social proof means people trust you more when they see reviews and other customers using you."]
+        ]},
+        {id:"dm3", name:"الدرس ٣: المستهلك الرقمي وعلم النفس", words:[
+          ["Empathy","Empathy means understanding how someone feels about their own experience, not comparing it to yours."],
+          ["Self-determination theory","This theory says people engage more when they feel in control, capable, and connected to others."],
+          ["Social identity theory","This theory says people build part of who they are from the groups they belong to."],
+          ["Digital customer journey","The digital customer journey is the whole path a person takes online, from thinking about a need to getting rid of the product."],
+          ["Online identity","Your online identity is the digital footprint you leave: your activity, your preferences, and how you present yourself."],
+          ["Intrinsic motivation","Intrinsic motivation is doing something because you enjoy it or find it interesting."],
+          ["Extrinsic motivation","Extrinsic motivation is doing something for a reward, like a discount, points, or social proof."],
+          ["Perception","Perception is how a customer understands your message, shaped by their own experience."],
+          ["Attitude formation","Attitude formation is how a person builds a feeling about a brand: what they know, what they feel, and what they do."],
+          ["Cognitive bias","A cognitive bias is a mental shortcut the brain uses to decide fast, and it can lead to a wrong judgment."],
+          ["Anchoring bias","Anchoring bias means the first number or fact a person sees sets the reference for everything after it."],
+          ["Scarcity / FOMO","Scarcity means something is limited, and FOMO is the fear of missing out. Both push people to act now."],
+          ["Availability heuristic","The availability heuristic means people judge something as more true or more common when they can remember it easily."],
+          ["Bandwagon effect","The bandwagon effect is the habit of doing something just because many other people do it."],
+          ["Value exchange","A value exchange is a fair trade: the customer gives data and gets something useful back, like a more personal experience."],
+          ["Hyper-personalization","Hyper-personalization means using AI tools to shape the content, the email, and the design for each single person."],
+          ["Responsive design","Responsive design means a website fits every screen size, which also helps it rank in search."]
+        ]},
+        {id:"dm4", name:"الدرس ٤: الأخلاقيات والخصوصية والشمول", words:[
+          ["Ethical data practices","Ethical data practices mean collecting and using data with respect, openly, and only as much as you need."],
+          ["Informed consent","Informed consent means the person agrees while knowing what will be collected and how it will be used."],
+          ["Opt-in / opt-out","Opt-in means a person chooses to join, and opt-out means there is a clear way to leave or change preferences."],
+          ["Access controls","Access controls decide who inside a system can see or change certain data."],
+          ["Data audit","A data audit is a regular check of systems, access, and activity to find any problem or misuse."],
+          ["FTC","The FTC is the US Federal Trade Commission, which enforces the rules against misleading advertising."],
+          ["False advertising","False advertising is a misleading claim or a promise that is not true, and it brings fines and removal."],
+          ["Sponsored content","Sponsored content is paid content that must say it is paid, for example with an ad or paid partnership label."],
+          ["Cultural sensitivity","Cultural sensitivity means knowing and respecting cultural differences in habits, words, and images."],
+          ["Inclusive marketing","Inclusive marketing shows different backgrounds and experiences, and involves communities in the story."],
+          ["Cultural appropriation","Cultural appropriation is using pieces of another culture in a shallow or disrespectful way."],
+          ["Stereotypes","Stereotypes are short, fixed pictures of a group of people, and they usually do more harm than good."]
+        ]},
+        {id:"dm5", name:"الدرس ٥: الإعلان والسوشيال ميديا", words:[
+          ["Organic vs paid social","Organic social builds trust with your own audience, and paid social pushes the message past the algorithm."],
+          ["UGC / EGC","UGC is content made by users, and EGC is content made by employees. Both feel more real than official content."],
+          ["Social listening","Social listening means watching what people say about your brand online and answering them."],
+          ["Content pillars","Content pillars are three to five main topics a brand talks about all the time."],
+          ["Content mix","Content mix means using different formats: video, photos, carousels, stories, text, and live."],
+          ["Repurposing","Repurposing means using your best content again in a new format for another platform."],
+          ["Social commerce","Social commerce means buying inside the platform itself, from discovery to payment."],
+          ["Lookalike audience","A lookalike audience is a new audience the system builds to look like your current customers."],
+          ["CTR (click-through rate)","CTR is the share of people who see your link and click it."],
+          ["CPC (cost per click)","CPC is how much you pay for one click on your ad."],
+          ["CPA (cost per acquisition)","CPA is how much you pay to get one customer or one sale."],
+          ["ROAS (return on ad spend)","ROAS is how much money you get back for every dollar you spend on ads."],
+          ["A/B testing","A/B testing means comparing two versions of one element to see which works better."],
+          ["SMART goals","SMART goals are goals that are specific, measurable, achievable, relevant, and time-bound."]
+        ]},
+        {id:"dm6", name:"الدرس ٦: المحتوى وSEO", words:[
+          ["Content marketing","Content marketing means making and sharing useful content that attracts, teaches, and builds trust."],
+          ["SEO","SEO means improving your website so it appears higher when people search for what you answer."],
+          ["Search volume","Search volume is how many people search for a keyword, and it is not enough alone to decide."],
+          ["Keyword difficulty","Keyword difficulty shows how hard it is to compete for a keyword."],
+          ["Search intent","Search intent is what the person wants: to learn, to compare, or to buy."],
+          ["Topic clusters","Topic clusters are groups of pages about one main topic and the smaller topics around it."],
+          ["UX-SEO integration","UX-SEO integration means making the visitor's experience and the search engine's needs work together."],
+          ["Structured content","Structured content uses clear headings, lists, and sections so people and search engines can read it easily."],
+          ["Accessibility","Accessibility means everyone can use your content, including people who use screen readers."],
+          ["Personalization","Personalization means changing what a visitor sees based on their behaviour and choices."],
+          ["Brand voice","Brand voice is the same tone of writing on every channel."]
+        ]},
+        {id:"dm7", name:"الدرس ٧: الموقع كمحور للاستراتيجية", words:[
+          ["Data-driven decisions","Data-driven decisions are choices based on recorded behaviour, not on guessing."],
+          ["Page views","Page views show which content people open and where they spend their time."],
+          ["Bounce rate","Bounce rate is the share of visitors who leave without doing anything, a sign the page did not meet their expectation."],
+          ["Conversion path","A conversion path is the steps a visitor takes before they buy or sign up."],
+          ["Click patterns","Click patterns show where people really click and interact."],
+          ["Website-anchored strategy","A website-anchored strategy keeps the website at the centre, and every channel feeds it and takes from it."],
+          ["Landing page","A landing page is a page made for one campaign or channel, with the same message and the next step."],
+          ["Feedback loop","A feedback loop means using forms and analytics to improve the strategy again and again."],
+          ["Mission control","Mission control is the idea of the website as the place where every channel connects and gets coordinated."]
+        ]},
+        {id:"dm8", name:"الدرس ٨: البريد الإلكتروني", words:[
+          ["Segmentation","Segmentation means splitting your contacts into groups that are alike, and behaviour is the best basis."],
+          ["Trigger-based email","A trigger-based email is sent by something the customer did, not by a date in a sequence."],
+          ["Smart content","Smart content inside an email changes with the person's location, behaviour, or stage."],
+          ["Proactive distribution","Proactive distribution means you send your content at the time you choose, which is email's main power."],
+          ["Digest","A digest is a short newsletter with summaries and links to read more."],
+          ["Deliverability","Deliverability means your email actually reaches the inbox, and things like embedded video can hurt it."],
+          ["Cross-platform contest","A cross-platform contest lets people enter with email and share on social, so they get more chances to win."]
+        ]},
+        {id:"dm9", name:"الدرس ٩: الذكاء الاصطناعي", words:[], note:"الكلمات هتتضاف مع الدرس."}
+      ]
+    },
+    {
+      id:"oracle",
+      name:"Oracle HCM",
+      sub:"تدريب الصف الثاني — الجدارات",
+      lessons:[
+        {id:"or1", name:"اليوم الأول: الهيكل والبيانات المرجعية", words:[
+          ["Legal entity","A legal entity is the registered company itself, with its commercial record, tax number, and insurance."],
+          ["Enterprise structure","The enterprise structure is the way all the company's units are arranged under one head."],
+          ["Business unit","A business unit is a part of the company used for reporting and for grouping its work."],
+          ["Reference data set","A reference data set is a shared set of lists, such as jobs, grades, departments, and locations, that a user sees only with the right access."],
+          ["Job","A job is the role a person does, with its title and its place in the structure."],
+          ["Grade","A grade is the level of a job, which sets its rank and often its pay range."],
+          ["Department","A department is a group of people who work on the same part of the business."],
+          ["Location","A location is the physical place where work happens, like an office or a branch."],
+          ["Headquarter","The headquarter is the main office, and it can have branches and subsidiaries under it."],
+          ["Absence","Absence is time when an employee is away from work, like leave or sick days."],
+          ["Payroll","Payroll is the process of calculating and paying salaries."],
+          ["Approval","An approval is a step where a manager or an admin must agree before a change is saved."]
+        ]}
+      ]
+    },
+    {
+      id:"arabai",
+      name:"Arab AI Gov",
+      sub:"الذكاء الاصطناعي والتحول الرقمي",
+      lessons:[
+        {id:"ai1", name:"الوحدة ١: الرقمنة والتحول الرقمي", words:[
+          ["Digitization","Digitization means turning paper information into digital form, without changing the work itself."],
+          ["Digitalization","Digitalization means using digital tools to change how the work is done."],
+          ["Digital transformation","Digital transformation is a full change in strategy, culture, and services, not only in tools."],
+          ["Digital economy","The digital economy is the part of the economy built on digital technologies and data."],
+          ["Artificial intelligence","Artificial intelligence is a set of systems that do tasks which used to need human thinking."],
+          ["Machine learning","Machine learning is a way for computers to learn patterns from data instead of being told every rule."],
+          ["Deep learning","Deep learning is machine learning with many layers of neural networks, good for images and speech."],
+          ["Generative AI","Generative AI creates new content, like text, images, or audio, from what it learned."],
+          ["Algorithmic opacity","Algorithmic opacity means it is hard to see how a system reached its answer."],
+          ["Hype cycle","The hype cycle is a curve that shows how a new technology goes from big excitement to real use."]
+        ]},
+        {id:"ai2", name:"الوحدة ٣: الأخلاقيات والحقوق", words:[
+          ["Bias","Bias is a wrong result that comes from unfair data or unfair design."],
+          ["Exclusion","Exclusion means some groups cannot use a service or get its benefit."],
+          ["Transparency","Transparency means people can see how a system works and why it decided something."],
+          ["Accountability","Accountability means a named person or body answers for what the system does."],
+          ["Human oversight","Human oversight means a person checks the system's decisions and can stop them."]
+        ]}
+      ]
+    }
+  ];
+
+  var LS_CUSTOM = "wdict.custom.v1";
+  var LS_LEARNED = "wdict.learned.v1";
+  var LS_SPEED = "wdict.speed.v1";
+
+  var state = { chip:"all", q:"", rate:0.9 };
+
+  function loadJSON(key, fallback){
+    try{
+      var raw = localStorage.getItem(key);
+      if(!raw) return fallback;
+      var v = JSON.parse(raw);
+      return v == null ? fallback : v;
+    }catch(e){ return fallback; }
+  }
+  function saveJSON(key, val){
+    try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
+  }
+
+  var custom = loadJSON(LS_CUSTOM, []);
+  var learned = loadJSON(LS_LEARNED, {});
+  state.rate = loadJSON(LS_SPEED, 0.9) === 0.6 ? 0.6 : 0.9;
+
+  var elList = document.getElementById("list");
+  var elChips = document.getElementById("chips");
+  var elQ = document.getElementById("q");
+  var elClearQ = document.getElementById("clearQ");
+  var elStat = document.getElementById("stat");
+  var elSpeed = document.getElementById("speedBtn");
+  var elModal = document.getElementById("modal");
+  var elFormErr = document.getElementById("formErr");
+  var elFWord = document.getElementById("fWord");
+  var elFDef = document.getElementById("fDef");
+  var elFCourse = document.getElementById("fCourse");
+  var elFLesson = document.getElementById("fLesson");
+  var elLessonList = document.getElementById("lessonList");
+
+  function courseById(id){
+    for(var i=0;i<DATA.length;i++){ if(DATA[i].id===id) return DATA[i]; }
+    return null;
+  }
+  function courseName(id){
+    var c = courseById(id);
+    return c ? c.name : "كورسات تانية";
+  }
+
+  function allEntries(){
+    var out = [];
+    DATA.forEach(function(c){
+      c.lessons.forEach(function(l){
+        l.words.forEach(function(w){
+          out.push({c:c.id, cn:c.name, l:l.id, ln:l.name, w:w[0], d:w[1], custom:false});
+        });
+      });
+    });
+    custom.forEach(function(x){
+      out.push({
+        c:x.c || "dm", cn:courseName(x.c), l:"custom-" + (x.c||"dm"),
+        ln:x.l || "كلماتي", w:x.w, d:x.d, custom:true, id:x.id
+      });
+    });
+    return out;
+  }
+
+  function keyOf(e){ return e.c + "|" + e.l + "|" + e.w.toLowerCase(); }
+
+  function renderChips(){
+    var counts = {};
+    allEntries().forEach(function(e){ counts[e.c] = (counts[e.c]||0)+1; });
+    var html = "";
+    html += '<button class="chip' + (state.chip==="all"?" on":"") + '" data-chip="all">الكل (' + allEntries().length + ")</button>";
+    DATA.forEach(function(c){
+      html += '<button class="chip' + (state.chip===c.id?" on":"") + '" data-chip="' + c.id + '">' + c.name + " (" + (counts[c.id]||0) + ")</button>";
+    });
+    if(custom.length){
+      html += '<button class="chip' + (state.chip==="custom"?" on":"") + '" data-chip="custom">كلماتي (' + custom.length + ")</button>";
+    }
+    elChips.innerHTML = html;
+  }
+
+  function cardHTML(e){
+    var k = keyOf(e);
+    var isLearned = !!learned[k];
+    var h = '<div class="card" data-key="' + escapeAttr(k) + '">';
+    h += '<div class="wrow"><div class="en" dir="ltr">' + escapeHTML(e.w) + "</div>";
+    h += '<button class="say" type="button" data-say="' + escapeAttr(e.w) + '" aria-label="نطق الكلمة">&#128266;</button></div>';
+    h += '<div class="def" dir="ltr">' + escapeHTML(e.d) + "</div>";
+    h += '<div class="tools">';
+    h += '<button class="tbtn learn' + (isLearned?" on":"") + '" type="button" data-learn="' + escapeAttr(k) + '">' + (isLearned?"محفوظة &#10003;":"حفظتها") + "</button>";
+    if(e.custom){ h += '<button class="tbtn del" type="button" data-del="' + escapeAttr(e.id) + '">حذف</button>'; }
+    h += "</div></div>";
+    return h;
+  }
+
+  function escapeHTML(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  function escapeAttr(s){
+    return escapeHTML(s).replace(/"/g,"&quot;");
+  }
+
+  function render(){
+    var q = state.q.trim().toLowerCase();
+    var entries = allEntries().filter(function(e){
+      if(state.chip === "custom"){ if(!e.custom) return false; }
+      else if(state.chip !== "all"){ if(e.c !== state.chip) return false; }
+      if(!q) return true;
+      return e.w.toLowerCase().indexOf(q) !== -1 || e.d.toLowerCase().indexOf(q) !== -1;
+    });
+
+    // group: course -> lesson
+    var order = [];
+    var groups = {};
+    entries.forEach(function(e){
+      var ck = e.c;
+      if(!groups[ck]){ groups[ck] = {name:e.cn, lessons:[], map:{}}; order.push(ck); }
+      var g = groups[ck];
+      if(!g.map[e.l]){ g.map[e.l] = {name:e.ln, items:[]}; g.lessons.push(g.map[e.l]); }
+      g.map[e.l].items.push(e);
+    });
+
+    var html = "";
+    if(!entries.length){
+      html = '<div class="empty">مفيش كلمات بالبحث ده.<br>جرّبي كلمة تانية أو ضيفي كلمة جديدة بالزرار اللي تحت.</div>';
+    }
+    order.forEach(function(ck){
+      var g = groups[ck];
+      var total = 0, done = 0;
+      g.lessons.forEach(function(l){ l.items.forEach(function(e){ total++; if(learned[keyOf(e)]) done++; }); });
+      html += '<section class="course">';
+      html += "<h2>" + escapeHTML(g.name) + ' <span class="badge">' + done + "/" + total + " محفوظة</span></h2>";
+      var c = courseById(ck);
+      if(c && c.sub) html += '<p class="csub">' + escapeHTML(c.sub) + "</p>";
+      g.lessons.forEach(function(l){
+        html += '<details class="lesson" open><summary><span>' + escapeHTML(l.name) + '</span><span class="cnt">' + l.items.length + ' كلمة</span><span class="arrow">&#9662;</span></summary><div class="words">';
+        l.items.forEach(function(e){ html += cardHTML(e); });
+        html += "</div></details>";
+      });
+      // ready placeholders for empty lessons of the selected course
+      if(c && state.chip !== "custom" && !q){
+        c.lessons.forEach(function(l){
+          if(l.words.length === 0 && !groups[ck].map[l.id]){
+            html += '<details class="lesson" open><summary><span>' + escapeHTML(l.name) + '</span><span class="arrow">&#9662;</span></summary><div class="words"><div class="note">' + escapeHTML(l.note || "الكلمات هتتضاف مع الدرس.") + "</div></div></details>";
+          }
+        });
+      }
+      html += "</section>";
+    });
+
+    elList.innerHTML = html;
+    renderChips();
+    updateStat();
+  }
+
+  function updateStat(){
+    var all = allEntries();
+    var done = 0;
+    all.forEach(function(e){ if(learned[keyOf(e)]) done++; });
+    elStat.textContent = all.length + " كلمة · حفظتِ " + done;
+  }
+
+  /* ---------- Speech ---------- */
+  var voices = [];
+  var chosen = null;
+
+  function scoreVoice(v){
+    var n = (v.name || "").toLowerCase();
+    var s = 0;
+    if(n.indexOf("google") !== -1) s += 6;
+    if(n.indexOf("natural") !== -1 || n.indexOf("neural") !== -1) s += 5;
+    if(/samantha|aria|jenny|ava|allison|serena|karen|daniel|zira|david|mark|guy|michelle/.test(n)) s += 4;
+    if(v.lang === "en-US") s += 3;
+    else if(v.lang === "en-GB") s += 2;
+    else if(/^en/i.test(v.lang)) s += 1;
+    if(v.localService) s += 1;
+    return s;
+  }
+
+  function refreshVoices(){
+    if(!("speechSynthesis" in window)) return;
+    var all = speechSynthesis.getVoices() || [];
+    voices = all.filter(function(v){ return v.lang && /^en/i.test(v.lang); });
+    if(voices.length){
+      voices.sort(function(a,b){ return scoreVoice(b) - scoreVoice(a); });
+      chosen = voices[0];
+    }
+  }
+
+  if("speechSynthesis" in window){
+    refreshVoices();
+    speechSynthesis.onvoiceschanged = refreshVoices;
+    // Some mobile browsers fill the list only after the first call
+    setTimeout(refreshVoices, 300);
+    setTimeout(refreshVoices, 1200);
+  }
+
+  function speak(text, cardEl){
+    if(!("speechSynthesis" in window)){ alert("المتصفح ده مش بيدعم النطق."); return; }
+    if(!voices.length) refreshVoices();
+    try{ speechSynthesis.cancel(); }catch(e){}
+    var u = new SpeechSynthesisUtterance(text);
+    if(chosen){ u.voice = chosen; u.lang = chosen.lang; } else { u.lang = "en-US"; }
+    u.rate = state.rate;
+    u.pitch = 1;
+    u.volume = 1;
+    if(cardEl){
+      u.onstart = function(){ cardEl.classList.add("playing"); };
+      u.onend = function(){ cardEl.classList.remove("playing"); };
+      u.onerror = function(){ cardEl.classList.remove("playing"); };
+    }
+    speechSynthesis.speak(u);
+  }
+
+  /* ---------- Events ---------- */
+  elList.addEventListener("click", function(ev){
+    var t = ev.target;
+    var sayBtn = t.closest ? t.closest("[data-say]") : null;
+    if(sayBtn){
+      var card = sayBtn.closest(".card");
+      speak(sayBtn.getAttribute("data-say"), card);
+      return;
+    }
+    var learnBtn = t.closest ? t.closest("[data-learn]") : null;
+    if(learnBtn){
+      var k = learnBtn.getAttribute("data-learn");
+      if(learned[k]){ delete learned[k]; } else { learned[k] = 1; }
+      saveJSON(LS_LEARNED, learned);
+      var on = !!learned[k];
+      learnBtn.classList.toggle("on", on);
+      learnBtn.innerHTML = on ? "محفوظة &#10003;" : "حفظتها";
+      var courseEl = learnBtn.closest(".course");
+      if(courseEl){ recountCourse(courseEl); }
+      updateStat();
+      return;
+    }
+    var delBtn = t.closest ? t.closest("[data-del]") : null;
+    if(delBtn){
+      var id = delBtn.getAttribute("data-del");
+      if(confirm("تحذفي الكلمة دي؟")){
+        custom = custom.filter(function(x){ return x.id !== id; });
+        saveJSON(LS_CUSTOM, custom);
+        render();
+      }
+      return;
+    }
+  });
+
+  function recountCourse(courseEl){
+    var badge = courseEl.querySelector("h2 .badge");
+    if(!badge) return;
+    var cards = courseEl.querySelectorAll(".card");
+    var done = 0;
+    cards.forEach(function(c){
+      var b = c.querySelector(".learn[data-learn]");
+      if(b && b.classList.contains("on")) done++;
+    });
+    badge.textContent = done + "/" + cards.length + " محفوظة";
+  }
+
+  elChips.addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-chip]");
+    if(!b) return;
+    state.chip = b.getAttribute("data-chip");
+    render();
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+
+  elQ.addEventListener("input", function(){
+    state.q = elQ.value;
+    elClearQ.hidden = !elQ.value;
+    render();
+  });
+  elClearQ.addEventListener("click", function(){
+    elQ.value = ""; state.q = ""; elClearQ.hidden = true; render(); elQ.focus();
+  });
+
+  elSpeed.addEventListener("click", function(){
+    state.rate = state.rate === 0.9 ? 0.6 : 0.9;
+    saveJSON(LS_SPEED, state.rate);
+    elSpeed.textContent = "النطق: " + (state.rate === 0.9 ? "عادي" : "بطيء");
+  });
+
+  /* ---------- Add word ---------- */
+  function openModal(){
+    elFormErr.hidden = true;
+    elFWord.value = ""; elFDef.value = ""; elFLesson.value = "";
+    var sel = "";
+    DATA.forEach(function(c){ sel += '<option value="' + c.id + '">' + c.name + "</option>"; });
+    elFCourse.innerHTML = sel;
+    if(state.chip !== "all" && state.chip !== "custom"){ elFCourse.value = state.chip; }
+    var opts = "";
+    var c = courseById(elFCourse.value);
+    if(c){ c.lessons.forEach(function(l){ opts += '<option value="' + escapeAttr(l.name) + '"></option>'; }); }
+    elLessonList.innerHTML = opts;
+    elModal.hidden = false;
+    setTimeout(function(){ elFWord.focus(); }, 120);
+  }
+  function closeModal(){ elModal.hidden = true; }
+
+  elFCourse.addEventListener("change", function(){
+    var c = courseById(elFCourse.value);
+    var opts = "";
+    if(c){ c.lessons.forEach(function(l){ opts += '<option value="' + escapeAttr(l.name) + '"></option>'; }); }
+    elLessonList.innerHTML = opts;
+  });
+
+  document.getElementById("addBtn").addEventListener("click", openModal);
+  document.getElementById("cancelBtn").addEventListener("click", closeModal);
+  elModal.addEventListener("click", function(ev){ if(ev.target === elModal) closeModal(); });
+
+  document.getElementById("saveBtn").addEventListener("click", function(){
+    var w = elFWord.value.trim();
+    var d = elFDef.value.trim();
+    if(!w || !d){ elFormErr.hidden = false; return; }
+    var c = elFCourse.value || "dm";
+    var lesson = elFLesson.value.trim();
+    if(!lesson){
+      var cc = courseById(c);
+      lesson = cc && cc.lessons.length ? cc.lessons[0].name : "كلماتي";
+    }
+    custom.push({ id:"u" + Date.now(), c:c, l:lesson, w:w, d:d });
+    saveJSON(LS_CUSTOM, custom);
+    closeModal();
+    state.chip = "custom";
+    state.q = ""; elQ.value = ""; elClearQ.hidden = true;
+    render();
+  });
+
+  elSpeed.textContent = "النطق: " + (state.rate === 0.9 ? "عادي" : "بطيء");
+  render();
+})();
+</script>
+</body>
+</html>
