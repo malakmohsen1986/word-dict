@@ -144,6 +144,15 @@
   .save{background:var(--teal); color:#fff; font-weight:600;}
   .cancel{background:#eef0f2; color:#42525e;}
   .err{color:#a33a3a; font-size:12.5px; margin:0 0 8px;}
+  .say svg{width:22px; height:22px; display:block;}
+  .toast{
+    position:fixed; inset-inline:20px; bottom:112px; z-index:30;
+    background:#243038; color:#fff; font-size:13px; line-height:1.45;
+    padding:10px 14px; border-radius:10px; text-align:center;
+    opacity:0; transform:translateY(8px); transition:opacity .18s, transform .18s;
+    pointer-events:none;
+  }
+  .toast.show{opacity:1; transform:none;}
 </style>
 </head>
 <body>
@@ -166,6 +175,8 @@
 <main id="list"></main>
 <button id="addBtn" class="fab" type="button" title="إضافة كلمة">+</button>
 <footer>الكلمات محفوظة على جهازك &middot; <span id="stat"></span></footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <div id="modal" class="modal" hidden>
   <div class="sheet">
@@ -371,6 +382,17 @@
 
   var state = { chip:"all", q:"", rate:0.9 };
 
+  var SPEAKER_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.06A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
+
+  function toast(msg){
+    var t = document.getElementById("toast");
+    if(!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function(){ t.classList.remove("show"); }, 2800);
+  }
+
   function loadJSON(key, fallback){
     try{
       var raw = localStorage.getItem(key);
@@ -449,7 +471,7 @@
     var isLearned = !!learned[k];
     var h = '<div class="card" data-key="' + escapeAttr(k) + '">';
     h += '<div class="wrow"><div class="en" dir="ltr">' + escapeHTML(e.w) + "</div>";
-    h += '<button class="say" type="button" data-say="' + escapeAttr(e.w) + '" aria-label="نطق الكلمة">&#128266;</button></div>';
+    h += '<button class="say" type="button" data-say="' + escapeAttr(e.w) + '" aria-label="نطق الكلمة">' + SPEAKER_SVG + "</button></div>";
     h += '<div class="def" dir="ltr">' + escapeHTML(e.d) + "</div>";
     h += '<div class="tools">';
     h += '<button class="tbtn learn' + (isLearned?" on":"") + '" type="button" data-learn="' + escapeAttr(k) + '">' + (isLearned?"محفوظة &#10003;":"حفظتها") + "</button>";
@@ -561,20 +583,37 @@
   }
 
   function speak(text, cardEl){
-    if(!("speechSynthesis" in window)){ alert("المتصفح ده مش بيدعم النطق."); return; }
+    if(!("speechSynthesis" in window)){ toast("المتصفح ده مش بيدعم النطق."); return; }
     if(!voices.length) refreshVoices();
     try{ speechSynthesis.cancel(); }catch(e){}
-    var u = new SpeechSynthesisUtterance(text);
-    if(chosen){ u.voice = chosen; u.lang = chosen.lang; } else { u.lang = "en-US"; }
-    u.rate = state.rate;
-    u.pitch = 1;
-    u.volume = 1;
-    if(cardEl){
-      u.onstart = function(){ cardEl.classList.add("playing"); };
-      u.onend = function(){ cardEl.classList.remove("playing"); };
-      u.onerror = function(){ cardEl.classList.remove("playing"); };
+    var retried = false;
+
+    function run(useChosen){
+      var u = new SpeechSynthesisUtterance(text);
+      if(useChosen && chosen){ u.voice = chosen; u.lang = chosen.lang; } else { u.lang = "en-US"; }
+      u.rate = state.rate;
+      u.pitch = 1;
+      u.volume = 1;
+      if(cardEl){
+        u.onstart = function(){ cardEl.classList.add("playing"); };
+        u.onend = function(){ cardEl.classList.remove("playing"); };
+      }
+      u.onerror = function(ev){
+        if(cardEl) cardEl.classList.remove("playing");
+        var err = ev && ev.error;
+        if(err === "canceled" || err === "interrupted") return;
+        if(!retried){
+          retried = true;
+          setTimeout(function(){ run(false); }, 150);
+        } else {
+          toast("النطق مش شغال دلوقتي. جرّبي تحديث الصفحة أو متصفح تاني.");
+        }
+      };
+      try{ speechSynthesis.speak(u); }
+      catch(e){ toast("النطق مش شغال على المتصفح ده."); }
     }
-    speechSynthesis.speak(u);
+
+    run(true);
   }
 
   /* ---------- Events ---------- */
